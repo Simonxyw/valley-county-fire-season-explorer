@@ -193,7 +193,23 @@ function initControls(){
  function options(open){$('map-options').hidden=!open;$('map-options-button').setAttribute('aria-expanded',open);}$('map-options-button').onclick=()=>options($('map-options').hidden);$('options-close').onclick=()=>options(false);
  $('opacity').oninput=e=>{state.opacity=Number(e.target.value)/100;setText('opacity-value',e.target.value+'%');climate.redraw();};$('color-mode').onchange=e=>{state.colorMode=e.target.value;update();};$('comparison').onchange=e=>{state.comparison=e.target.value;update();};for(const side of ['left','right'])$(side+'-satellite').onchange=()=>climate.redraw();
  $('graph-mode').onchange=e=>{state.graph=e.target.value;state.hidden.clear();update();};$('rolling').onchange=()=>drawGraph();new ResizeObserver(()=>{if(state.view==='graph')drawGraph();}).observe($('chart-wrap'));
- for(const id of ['about-open','methods-link'])$(id).onclick=()=>{if($('about').parentElement!==$('app')&&(document.fullscreenElement||document.webkitFullscreenElement))$('app').append($('about'));$('about').showModal();};$('about-close').onclick=()=>$('about').close();$('about').addEventListener('click',e=>{if(e.target===$('about')){const r=$('about').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('about').close();}});
+ const aboutDialog = $('about');
+ $('about-open').onclick = () => {
+  const explorer = $('app');
+  if (aboutDialog.parentElement !== explorer && (document.fullscreenElement || document.webkitFullscreenElement)) {
+   explorer.append(aboutDialog);
+  }
+  aboutDialog.showModal();
+ };
+ $('about-close').onclick = () => aboutDialog.close();
+ aboutDialog.addEventListener('click', event => {
+  if (event.target !== aboutDialog) return;
+  const bounds = aboutDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) {
+   aboutDialog.close();
+  }
+ });
  let fullscreenFallback=false;$('fullscreen').onclick=async()=>{if(fullscreenFallback){window.open(location.href,'_blank','noopener');return;}try{if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen?.()??document.webkitExitFullscreen?.());else{const method=$('app').requestFullscreen||$('app').webkitRequestFullscreen;if(!method)throw Error('Fullscreen unavailable');await method.call($('app'));}}catch{fullscreenFallback=true;setText('export-status','Fullscreen is restricted here. Select ⛶ again to open a full-page view.');$('fullscreen').setAttribute('aria-label','Open full-page view');}};
  for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('app').classList.toggle('app-fullscreen',!!(document.fullscreenElement||document.webkitFullscreenElement));requestAnimationFrame(()=>{map.invalidateSize();climate.redraw();drawGraph();});});
  document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>exportCurrent(b.dataset.export));
